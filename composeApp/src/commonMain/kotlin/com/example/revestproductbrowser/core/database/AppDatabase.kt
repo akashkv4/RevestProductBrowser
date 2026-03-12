@@ -9,7 +9,7 @@ import com.example.revestproductbrowser.feature.product.data.local.CategoryEntit
 import com.example.revestproductbrowser.feature.product.data.local.ProductDao
 import com.example.revestproductbrowser.feature.product.data.local.ProductEntity
 
-@Database(entities = [ProductEntity::class, CategoryEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ProductEntity::class, CategoryEntity::class], version = 1, exportSchema = true)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
