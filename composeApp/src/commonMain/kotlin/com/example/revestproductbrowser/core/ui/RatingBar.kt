@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
 
+import androidx.compose.ui.tooling.preview.Preview
+
 @Composable
 fun RatingBar(
     rating: Double,
@@ -46,5 +48,17 @@ fun RatingBar(
                 Spacer(modifier = Modifier.width(2.dp))
             }
         }
+    }
+}
+
+@Preview
+@Composable
+fun RatingBarPreview() {
+    Row {
+        RatingBar(rating = 4.5)
+        Spacer(modifier = Modifier.width(16.dp))
+        RatingBar(rating = 3.2, starSize = 24.dp)
+        Spacer(modifier = Modifier.width(16.dp))
+        RatingBar(rating = 1.8, starColor = Color.Red)
     }
 }
