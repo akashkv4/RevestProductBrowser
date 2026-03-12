@@ -50,6 +50,13 @@ class FakeProductRepository : ProductRepository {
         TODO("Not yet implemented")
     }
 
+    override suspend fun getLocalProductsCount(
+        query: String?,
+        category: String?
+    ): Int {
+        TODO("Not yet implemented")
+    }
+
     override fun getCategories(): Flow<Resource<List<Category>>> {
         TODO("Not yet implemented")
     }
