@@ -8,6 +8,7 @@ import com.example.revestproductbrowser.feature.product.domain.usecase.GetCatego
 import com.example.revestproductbrowser.feature.product.domain.usecase.GetProductsUseCase
 import com.example.revestproductbrowser.feature.product.domain.usecase.RefreshProductsUseCase
 import com.example.revestproductbrowser.feature.product.domain.usecase.SearchProductsUseCase
+import com.example.revestproductbrowser.feature.product.domain.usecase.GetLocalProductsCountUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -17,7 +18,8 @@ class ProductListViewModel(
     private val searchProductsUseCase: SearchProductsUseCase,
     private val filterProductsByCategoryUseCase: FilterProductsByCategoryUseCase,
     private val refreshProductsUseCase: RefreshProductsUseCase,
-    private val getCategoriesUseCase: GetCategoriesUseCase
+    private val getCategoriesUseCase: GetCategoriesUseCase,
+    private val getLocalProductsCountUseCase: GetLocalProductsCountUseCase
 ) : ViewModel() {
 
     private val _event = MutableSharedFlow<ProductListEvent>()
@@ -148,28 +150,46 @@ class ProductListViewModel(
                     kotlinx.coroutines.delay(300) 
                 }
 
-                val hasItems = _state.value.products.isNotEmpty()
-                val errorMessage = when {
-                    hasItems -> "Unable to load more products"
-                    isInitial || isRefresh -> "Unable to get latest products. Please check your internet connection."
-                    else -> "Unable to load more products"
-                }
+                // Check DB if we have more actual local items
+                val targetLimit = _state.value.skip + 10
+                val queryVal = if (_state.value.searchQuery.isNotBlank()) _state.value.searchQuery else null
+                val localCount = getLocalProductsCountUseCase(query = queryVal, category = _state.value.selectedCategory)
+                val canLoadMoreFromDb = localCount > _state.value.products.size
 
-                _state.update { it.copy(isLoading = false, isRefreshing = false, error = errorMessage) }
-                
-                 when {
-                    isRefresh -> {
-                        _event.emit(ProductListEvent.ShowError("Unable to update data"))
+                if (canLoadMoreFromDb) {
+                    _state.update { 
+                        it.copy(
+                            skip = it.skip + 10,
+                            isLoading = false,
+                            isRefreshing = false,
+                            hasReachedEnd = false
+                        )
                     }
-                    isInitial -> {
-                        val toastMessage = if (hasItems) {
-                            "Unable to update data"
-                        } else {
-                            "Unable to get latest products. Please check your internet connection."
+                    loadData()
+                } else {
+                    val hasItems = _state.value.products.isNotEmpty()
+                    val errorMessage = when {
+                        hasItems -> "Unable to load more products"
+                        isInitial || isRefresh -> "Unable to get latest products. Please check your internet connection."
+                        else -> "Unable to load more products"
+                    }
+
+                    _state.update { it.copy(isLoading = false, isRefreshing = false, error = errorMessage) }
+                    
+                     when {
+                        isRefresh -> {
+                            _event.emit(ProductListEvent.ShowError("Unable to update data"))
                         }
-                        _event.emit(ProductListEvent.ShowError(toastMessage))
-                    }
-                 }
+                        isInitial -> {
+                            val toastMessage = if (hasItems) {
+                                "Unable to update data"
+                            } else {
+                                "Unable to get latest products. Please check your internet connection."
+                            }
+                            _event.emit(ProductListEvent.ShowError(toastMessage))
+                        }
+                     }
+                }
             }
             Resource.Loading -> { }
         }

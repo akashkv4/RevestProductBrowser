@@ -11,10 +11,11 @@ interface ProductRepository {
     fun getProductsByCategoryFlow(category: String, skip: Int, limit: Int): Flow<Resource<List<Product>>>
     suspend fun getProductById(id: Int): Resource<Product>
     suspend fun refreshProducts(
-        skip: Int = 0,
+        skip: Int,
         limit: Int = 20,
         query: String? = null,
         category: String? = null
     ): Resource<Boolean>
+    suspend fun getLocalProductsCount(query: String? = null, category: String? = null): Int
     fun getCategories(): Flow<Resource<List<Category>>>
 }

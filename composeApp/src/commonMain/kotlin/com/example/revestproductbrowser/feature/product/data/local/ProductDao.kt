@@ -25,4 +25,13 @@ interface ProductDao {
 
     @Query("DELETE FROM products")
     suspend fun clearProducts()
+
+    @Query("SELECT COUNT(*) FROM products")
+    suspend fun getProductsCount(): Int
+
+    @Query("SELECT COUNT(*) FROM products WHERE category = :category")
+    suspend fun getProductsCountByCategory(category: String): Int
+
+    @Query("SELECT COUNT(*) FROM products WHERE title LIKE '%' || :query || '%'")
+    suspend fun getSearchProductsCount(query: String): Int
 }

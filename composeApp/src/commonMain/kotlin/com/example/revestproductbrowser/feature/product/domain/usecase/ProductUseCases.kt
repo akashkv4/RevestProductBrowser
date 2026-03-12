@@ -44,3 +44,11 @@ class GetProductByIdUseCase(
         return repository.getProductById(id)
     }
 }
+
+class GetLocalProductsCountUseCase(
+    private val repository: ProductRepository
+) {
+    suspend operator fun invoke(query: String? = null, category: String? = null): Int {
+        return repository.getLocalProductsCount(query, category)
+    }
+}

@@ -83,6 +83,14 @@ class ProductRepositoryImpl(
         }
     }
 
+    override suspend fun getLocalProductsCount(query: String?, category: String?): Int {
+        return when {
+            query != null -> localDataSource.getSearchProductsCount(query)
+            category != null -> localDataSource.getProductsCountByCategory(category)
+            else -> localDataSource.getProductsCount()
+        }
+    }
+
     override fun getCategories(): Flow<Resource<List<Category>>> = flow {
         emit(Resource.Loading)
         try {

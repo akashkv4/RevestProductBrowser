@@ -20,6 +20,7 @@ val productModule = module {
     factory { RefreshProductsUseCase(get()) }
     factory { GetProductByIdUseCase(get()) }
     factory { GetCategoriesUseCase(get()) }
+    factory { GetLocalProductsCountUseCase(get()) }
 
     viewModelOf(::ProductListViewModel)
     factory { params -> ProductDetailViewModel(productId = params.get(), getProductByIdUseCase = get()) }
